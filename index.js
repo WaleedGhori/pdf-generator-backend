@@ -10,9 +10,14 @@ const app = express();
 const publicDir = path.join(__dirname, "public");
 app.use(express.static(publicDir));
 
-app.use(cors());
+app.use(cors({
+  origin: "*", 
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type"],
+}));
+
 app.use(bodyParser.json());
 
 app.use("/api", documentRoutes);
 
-export default app;
+module.exports = app; 
