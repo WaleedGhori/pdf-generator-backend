@@ -11,11 +11,14 @@ exports.generateDocument = (req, res) => {
   const { fullName, address, date, price } = req.body;
 
   const doc = new PDFDocument();
-  const fileName = `${fullName.replace(/\s+/g, "_")}_${Date.now()}.pdf`;
-  const filePath = path.join(publicDir, fileName);
-  const stream = fs.createWriteStream(filePath);
+  const filename = `${fullName.replace(/\s+/g, "_")}_${Date.now()}.pdf`;
 
-  doc.pipe(stream);
+  
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("Content-Type", "application/pdf");
+
+  doc.pipe(res);
+
   doc.fontSize(20).text("Property Details", { align: "center" });
   doc.moveDown();
   doc.fontSize(14).text(`Full Name: ${fullName}`);
@@ -23,12 +26,4 @@ exports.generateDocument = (req, res) => {
   doc.text(`Date: ${date}`);
   doc.text(`Price: $${price}`);
   doc.end();
-
-  stream.on("finish", () => {
-    res.json({ fileUrl: `http://localhost:5000/${fileName}` });
-  });
-
-  stream.on("error", (err) => {
-    res.status(500).json({ error: "Failed to generate document." });
-  });
 };
